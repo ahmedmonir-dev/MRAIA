@@ -16,6 +16,50 @@ from VITON.viton_upperbody import FrameProcessor
 from util.camera_util import list_available_cameras
 
 
+class LatestFrameReader:
+    """Reads a capture in a background thread and keeps only the newest frame.
+
+    Network streams (e.g. DroidCam) deliver frames faster than the try-on
+    pipeline consumes them; OpenCV's FFMPEG backend queues them, so latency
+    grows over time. Dropping stale frames keeps the display live.
+    """
+    def __init__(self, cap):
+        import threading
+        self.cap = cap
+        self.frame = None
+        self.ok = False
+        self.cond = threading.Condition()
+        self.running = cap.isOpened()
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+
+    def _loop(self):
+        while self.running:
+            ok, frame = self.cap.read()
+            with self.cond:
+                self.ok, self.frame = ok, frame
+                self.cond.notify()
+            if not ok:
+                break
+
+    def read(self):
+        with self.cond:
+            self.cond.wait_for(lambda: self.frame is not None or not self.running, timeout=1.0)
+            frame, self.frame = self.frame, None
+            return (frame is not None), frame
+
+    def isOpened(self):
+        return self.cap.isOpened()
+
+    def set(self, *args):
+        return self.cap.set(*args)
+
+    def release(self):
+        self.running = False
+        self.thread.join(timeout=1.0)
+        self.cap.release()
+
+
 class VitonThread(QThread):
     frameCaptured = pyqtSignal(QImage)
 
@@ -33,6 +77,10 @@ class VitonThread(QThread):
         self.frame_processor.set_target_garment(id)
 
     def get_camera(self):
+        # e.g. CAMERA_SOURCE=http://<phone-ip>:4747/video for DroidCam over WiFi
+        source = os.environ.get('CAMERA_SOURCE')
+        if source:
+            return LatestFrameReader(cv2.VideoCapture(int(source) if source.isdigit() else source))
         cap = cv2.VideoCapture(1)
 
         if not cap.isOpened():
