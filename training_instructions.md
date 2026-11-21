@@ -18,7 +18,7 @@ There are many available methods, we recommend [this repository](https://github.
 <img src="assets/demo/Screenshot.png" alt="Description" height="500" />
 
 
-Alternatively, without the GUI: `tools/segment_garment.py` tracks the garment through the whole video with SAM 2 (`pip install "sam2@git+https://github.com/facebookresearch/sam2.git" huggingface_hub`) from a few clicks on one frame, given as fractions of the frame width and height. It writes the mask directory for Step 3 directly (skip the tar file) and, with `--preview`, a video with the mask drawn in red to check before training.
+Alternatively, without the GUI: `tools/segment_garment.py` tracks the garment through the whole video with SAM 2 (`pip install hydra-core iopath huggingface_hub` then `SAM2_BUILD_CUDA=0 pip install --no-deps --no-build-isolation "sam-2@git+https://github.com/facebookresearch/sam2.git"`; `--no-deps` keeps torch at 2.4.0, which SAM 2 runs on although it asks for 2.5.1) from a few clicks on one frame, given as fractions of the frame width and height. It writes the mask directory for Step 3 directly (skip the tar file) and, with `--preview`, a video with the mask drawn in red to check before training.
 ```
 python tools/segment_garment.py --video <path to video> --out_dir ./masks/<garment> --preview masks_check.mp4 \
     --pos "<x,y on the garment> ..." --neg "<x,y on face, hands, trousers> ..."
