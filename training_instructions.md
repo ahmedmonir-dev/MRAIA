@@ -18,6 +18,12 @@ There are many available methods, we recommend [this repository](https://github.
 <img src="assets/demo/Screenshot.png" alt="Description" height="500" />
 
 
+Alternatively, without the GUI: `tools/segment_garment.py` tracks the garment through the whole video with SAM 2 (`pip install "sam2@git+https://github.com/facebookresearch/sam2.git" huggingface_hub`) from a few clicks on one frame, given as fractions of the frame width and height. It writes the mask directory for Step 3 directly (skip the tar file) and, with `--preview`, a video with the mask drawn in red to check before training.
+```
+python tools/segment_garment.py --video <path to video> --out_dir ./masks/<garment> --preview masks_check.mp4 \
+    --pos "<x,y on the garment> ..." --neg "<x,y on face, hands, trousers> ..."
+```
+
 Exporting the segmentation results as a tar file. We provide an example of a tar file [here](https://huggingface.co/datasets/wuzaiqiang/Per-GarmentDataset/blob/main/example_video/000_obj1_0_to_2135_frames.tar).
 
 ## Step 3
