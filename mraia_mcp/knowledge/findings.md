@@ -45,3 +45,11 @@ customer's own clothes (inpainting), a stretch goal.
 ## Log
 
 <!-- record_finding appends dated entries below this line -->
+
+### 2026-11-21 · Half precision (--fp16 on) does not change garment quality: on the brown hoodie generator (epoch-16 snapshot), fp16 vs fp32 output differs by at most 1.00/255 on any pixel and 0.016/255 on average ove [truncated]
+- Evidence: 8 training-set inputs (frames 0, 250, 500, 645, 900, 1049, 1300, 1614 of PerGarmentDatasets/brown_hoodie), checkpoints/brown_hoodie_e16. Measured on CPU with fp16 simulated (weights and every layer output rounded to fp16) because the GPU was full from training; real GPU fp16 (cuDNN, fp32 accumulation) expected to be similar but not measured. Confirms the comment at VITON/frame_processor.py:229.
+- Tags: fp16, quality, inference, brown_hoodie
+
+### 2026-11-21 · LiveVVT (arXiv 2608.26714) facts from the paper: 1.3B Wan2.1-Fun student distilled (DMD-based "CoMD") from a 14B teacher; 512x384; 22.39 FPS sustained but 1.56 s first-chunk latency and chunk-based ou [truncated]
+- Evidence: https://arxiv.org/abs/2608.26714 and HTML v2 (first ~40% read verbatim; remainder via extracted summary). Eq. 1 conditioning c_t = (m_t, p_t, x̄_t).
+- Tags: literature, LiveVVT, correction

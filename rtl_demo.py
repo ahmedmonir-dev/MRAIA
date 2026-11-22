@@ -25,7 +25,7 @@ from util.debug_view import compose_debug_panel, save_debug
 
 # upper-body garments (per-frame networks) and full-body garments (recurrent networks); both run in one pipeline
 UPPER_GARMENTS = ['lab_03_vmsdp2ta', 'lab_04_vmsdp2ta', 'lab_07_vmsdp2ta',
-                  'jin_17_vmsdp2ta', 'jin_18_vmsdp2ta', 'jin_22_vmsdp2ta']
+                  'jin_17_vmsdp2ta', 'jin_18_vmsdp2ta', 'jin_22_vmsdp2ta', 'brown_hoodie_vmsdp2ta']
 FULLBODY_GARMENTS = ['coat_seq_vmssdp2ta_576', 'han_seq_vmssdp2ta_576']
 DEFAULT_GARMENTS = UPPER_GARMENTS + FULLBODY_GARMENTS
 # the phone running DroidCam on the lab network; --camera or RTV_CAMERA override it ('auto' = first local camera)
