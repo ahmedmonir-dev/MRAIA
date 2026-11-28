@@ -14,6 +14,12 @@ class Pix2PixHD_RGBA(Pix2PixHDModel):
     def name(self):
         return 'Pix2PixHD_RGBA'
 
+    def initialize(self, opt):
+        Pix2PixHDModel.initialize(self, opt)
+        if self.isTrain:
+            if opt.lambda_mask > 0:
+                self.loss_names.append('G_Mask')
+
     def forward(self, heatmaps, image, infer=False):
         # Encode Inputs
         #input_label, inst_map, real_image, feat_map = self.encode_input(label, inst, image, feat)
@@ -59,9 +65,12 @@ class Pix2PixHD_RGBA(Pix2PixHDModel):
             else:
                 loss_G_VGG = self.criterionVGG(fake_image, real_image) * self.opt.lambda_feat
 
+        losses = self.loss_filter(loss_G_GAN, loss_G_GAN_Feat, loss_G_VGG, loss_D_real, loss_D_fake)
+        if self.opt.lambda_mask > 0:
+            losses.append(self.criterionFeat(fake_mask, real_mask) * self.opt.lambda_mask)
+
         # Only return the fake_B image if necessary to save BW
-        return [self.loss_filter(loss_G_GAN, loss_G_GAN_Feat, loss_G_VGG, loss_D_real, loss_D_fake),
-                None if not infer else fake_output]
+        return [losses, None if not infer else fake_output]
 
 
     def recursive_forward(self, heatmaps, image, infer=False):
