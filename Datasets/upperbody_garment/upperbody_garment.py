@@ -14,10 +14,14 @@ import cv2
 import json
 
 class UpperBodyGarment(data.Dataset):
-    def __init__(self,path,img_size=512):
+    def __init__(self,path,img_size=512,holdout_ranges=''):
         self.simplified_dp=True
         self.img_dir = path
         self.image_list = self.__get_image_list()
+        for r in filter(None, holdout_ranges.split(',')):
+            start, end = (int(v) for v in r.split(':'))
+            self.image_list = [f for f in self.image_list
+                               if not start <= int(os.path.basename(f).split('_')[0]) < end]
         self.transform = transforms.Compose([
             transforms.Resize(img_size),
             transforms.ToTensor(),

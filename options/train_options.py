@@ -26,6 +26,12 @@ class TrainOptions(BaseOptions):
         self.parser.add_argument('--img_size', type=int, default=512,
                                  help='image size during training')
 
+        self.parser.add_argument('--holdout_ranges', type=str, default='',
+                                 help='frames left out of training, as start:end,start:end (end not included); '
+                                      'default: train on every frame')
+        self.parser.add_argument('--seed', type=int, default=None,
+                                 help='seed for weights, frame order and augmentation; default: unseeded')
+
         # for discriminators        
         self.parser.add_argument('--num_D', type=int, default=2, help='number of discriminators to use')
         self.parser.add_argument('--n_layers_D', type=int, default=3, help='only used if which_model_netD==n_layers')

@@ -1,4 +1,5 @@
 import os
+import random
 import cv2
 import numpy as np
 import sys
@@ -20,19 +21,23 @@ import time
 
 def main():
     opt = TrainOptions().parse()
+    if opt.seed is not None:
+        random.seed(opt.seed); np.random.seed(opt.seed); torch.manual_seed(opt.seed)
     if opt.dataset_path is not None:
         dataset_paths = opt.dataset_path
         path_list = dataset_paths.split(',')
-        dataset = UpperBodyGarment(path_list[0],img_size=opt.img_size)
+        dataset = UpperBodyGarment(path_list[0],img_size=opt.img_size,holdout_ranges=opt.holdout_ranges)
         if len(path_list) > 1:
             for i in range(1,len(path_list)):
-                dataset = dataset + UpperBodyGarment(path_list[i], img_size=opt.img_size)
+                dataset = dataset + UpperBodyGarment(path_list[i], img_size=opt.img_size, holdout_ranges=opt.holdout_ranges)
     else:
         print("Please specify a dataset for training!")
         exit(0)
     dataset_size=len(dataset)
     dataloader=torch.utils.data.DataLoader(dataset, batch_size=opt.batchSize, shuffle=True, sampler=None, batch_sampler=None, num_workers=0, collate_fn=None, pin_memory=False, drop_last=False, timeout=0, worker_init_fn=None, multiprocessing_context=None)
     model=create_model(opt)
+    if opt.seed is not None:  # again: building the loss networks uses a run-dependent amount of randomness
+        random.seed(opt.seed); np.random.seed(opt.seed); torch.manual_seed(opt.seed)
     # the dataset provides straight (not premultiplied) garment colour; inference composites accordingly
     write_meta(opt.checkpoints_dir, opt.name, {'color': 'straight'})
     visualizer = Visualizer(opt)
