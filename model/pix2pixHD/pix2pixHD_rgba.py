@@ -19,6 +19,12 @@ class Pix2PixHD_RGBA(Pix2PixHDModel):
         if self.isTrain:
             if opt.lambda_mask > 0:
                 self.loss_names.append('G_Mask')
+            if opt.lambda_lpips > 0:
+                import lpips
+                self.criterionLPIPS = lpips.LPIPS(net='vgg', verbose=False).cuda()  # VGG: evaluation uses AlexNet
+                for p in self.criterionLPIPS.parameters():
+                    p.requires_grad_(False)
+                self.loss_names.append('G_LPIPS')
 
     def forward(self, heatmaps, image, infer=False):
         # Encode Inputs
@@ -68,6 +74,10 @@ class Pix2PixHD_RGBA(Pix2PixHDModel):
         losses = self.loss_filter(loss_G_GAN, loss_G_GAN_Feat, loss_G_VGG, loss_D_real, loss_D_fake)
         if self.opt.lambda_mask > 0:
             losses.append(self.criterionFeat(fake_mask, real_mask) * self.opt.lambda_mask)
+        if self.opt.lambda_lpips > 0:
+            # same region for both images: this term judges colour only, the mask has its own losses
+            region = real_mask
+            losses.append(self.criterionLPIPS(fake_image * region, real_image * region).mean() * self.opt.lambda_lpips)
 
         # Only return the fake_B image if necessary to save BW
         return [losses, None if not infer else fake_output]
