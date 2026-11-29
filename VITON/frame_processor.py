@@ -25,6 +25,7 @@ from model.garment_model import make_pix2pix_model, read_meta
 from composition.compositor import GarmentCompositor
 from composition import gpu_ops
 from composition.garment_fit import GarmentFitter
+from composition.scene_fit import LightMatcher, LongTopHider, clean_hand_mask, load_light_reference
 from util.cv2_trans_util import TemporalSmoothing, get_inverse_trans
 from util.one_euro import OneEuroFilter
 from util.latency import NULL_TIMING
@@ -152,7 +153,7 @@ class FrameProcessor:
     def __init__(self, garment_name_list, ckpt_dir=None, dp_score=0.5, body_shape=None,
                  keep_garments_on_gpu=False, keep_in_front='hands_head', blend='soft', alpha_gate=30,
                  track=True, smooth=True, fp16=True, dp_mode='box', temporal=0.5, zone=(0.0, 1.0), parallel=True,
-                 cover_worn=True):
+                 cover_worn=True, clean_hands=False, light_match=0.0, hide_long_top=False, bg_plate=None):
         """
         track:    stay with one customer (SMPL/body_tracker.py) instead of the nearest person in each frame
         smooth:   filter the body estimate and the crop over time
@@ -187,6 +188,14 @@ class FrameProcessor:
         self.prev_out_t = None
         self.pool = ThreadPoolExecutor(1) if (parallel and dp_mode == 'box') else None
         self.fit = GarmentFitter() if cover_worn else None
+        self.clean_hands, self.light_match, self.light = clean_hands, light_match, {}
+        self.hider, self.bg_plate = None, None
+        if hide_long_top:
+            if bg_plate is not None:
+                self.bg_plate = cv2.imread(bg_plate)
+                if self.bg_plate is None:
+                    raise FileNotFoundError('--bg_plate %s' % bg_plate)
+            self.hider = LongTopHider()
         self.box_filter = BoxFilter()  # steadies the DensePose box (with smooth and dp_mode 'box')
         self.lock = threading.Lock()
         self.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
@@ -326,6 +335,8 @@ class FrameProcessor:
     def _compose(self, frame, garment, alpha, occlusion, compositor, iuv=None):
         # blend on the GPU (composition/gpu_ops.py mirrors GarmentCompositor); one copy of the result to the CPU
         base = torch.from_numpy(frame).to(self.device)
+        if iuv is not None:
+            base, garment, occlusion = self._scene_fit(base, garment, alpha, occlusion, iuv)
         if self.fit is not None and iuv is not None and self.blend != 'original':
             # let the garment cover the customer's own top where it would show around it (the camera frame is
             # not changed)
@@ -339,6 +350,27 @@ class FrameProcessor:
                                   compositor.alpha_low, compositor.alpha_high, blend=self.blend)
         return out.cpu().numpy()
 
+    def _scene_fit(self, base, garment, alpha, occlusion, iuv):
+        label = iuv[..., 0]
+        if self.clean_hands and self.fit is not None and self.keep_in_front:
+            # the customer's skin colour is the one cover_worn tracks (known from the second frame on)
+            occlusion = clean_hand_mask(base, label, occlusion, alpha, self.fit.skin)
+        if self.light_match > 0 and self.active is not None:
+            name = self.active.name
+            if name not in self.light:
+                ref = load_light_reference(self.ckpt_dir, name)
+                if ref is None:
+                    print('--light_match: no light_ref.json for %s, its colours stay as they are' % name)
+                self.light[name] = LightMatcher(self.light_match, ref) if ref is not None else None
+            if self.light[name] is not None:
+                garment = self.light[name](base, label, garment)
+        if self.hider is not None:
+            if self.bg_plate is not None and self.hider.plate is None:
+                self.hider.plate = torch.from_numpy(
+                    cv2.resize(self.bg_plate, (base.shape[1], base.shape[0]))).to(self.device)
+            base = self.hider(base, label, (alpha > 0.5) & (occlusion < 0.5))
+        return base, garment, occlusion
+
     def _forget_person(self):
         # a new person must not inherit the previous one's crop, flicker filter or network memory
         self.last_good = None
@@ -350,6 +382,9 @@ class FrameProcessor:
         self.box_filter.reset()
         if self.fit is not None:
             self.fit.forget_person()
+        for light in self.light.values():
+            if light is not None:
+                light.reset()
         active = self.active
         if active is not None and active.kind.recurrent and active.model is not None:
             active.model.reset()

@@ -37,6 +37,15 @@ def add_pipeline_arguments(parser):
                         help="on: the garment grows over the customer's own top where it would show around it "
                              "(shoulders, sleeves, collar) and is not cut by the collar or the cloth around a "
                              "hand; nothing is painted on the customer; off: original")
+    parser.add_argument('--clean_hands', action='store_true',
+                        help='trousers that DensePose labels as hand no longer cut holes into the garment')
+    parser.add_argument('--light_match', type=float, default=0.0,
+                        help='0..1: how far the garment is shifted towards the light of the camera frame; needs '
+                             'light_ref.json next to the weights (tools/make_light_ref.py). 0 = off')
+    parser.add_argument('--hide_long_top', action='store_true',
+                        help="paint over the customer's own plain top where it hangs out below the new garment")
+    parser.add_argument('--bg_plate', default=None,
+                        help='photo of the empty scene, same camera position, used by --hide_long_top beside the body')
     parser.add_argument('--original', action='store_true',
                         help='shortcut for the original pipeline behaviour: --track off --smooth off --temporal 0 '
                              '--dp_mode full --fp16 off --cover_worn off')
@@ -49,7 +58,10 @@ def processor_options(args):
                'keep_garments_on_gpu': args.keep_garments_on_gpu, 'keep_in_front': args.keep_in_front,
                'blend': args.blend, 'alpha_gate': args.alpha_gate, 'track': args.track == 'on',
                'zone': (left, right), 'smooth': args.smooth == 'on', 'temporal': args.temporal,
-               'dp_mode': args.dp_mode, 'fp16': args.fp16 == 'on', 'cover_worn': args.cover_worn == 'on'}
+               'dp_mode': args.dp_mode, 'fp16': args.fp16 == 'on', 'cover_worn': args.cover_worn == 'on',
+               'clean_hands': args.clean_hands, 'light_match': args.light_match,
+               'hide_long_top': args.hide_long_top, 'bg_plate': args.bg_plate}
     if args.original:
-        options.update(track=False, smooth=False, temporal=0.0, dp_mode='full', fp16=False, cover_worn=False)
+        options.update(track=False, smooth=False, temporal=0.0, dp_mode='full', fp16=False, cover_worn=False,
+                       clean_hands=False, light_match=0.0, hide_long_top=False)
     return options

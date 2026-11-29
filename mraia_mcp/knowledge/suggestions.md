@@ -27,3 +27,11 @@ Accepted suggestions move into `proposals` and get a line in `decisions`.
 - Effort and hardware: Small to moderate: training on the 4080 is feasible (small network, 512 crops). Evaluation needs a store-like test recording with different lighting from the garment recording.
 - Risks: Trained on lighting perturbations of one room, it may not generalise to real store light; it must not change garment colour beyond what the light explains (customers judge the colour). Adds a few ms per frame.
 - Status: awaiting team review
+
+### 2026-11-29 · --hide_long_top: continue the trousers over a long own top below the hem, instead of stretching the garment to it
+- Relation to the proposal: new; addresses the customer's own clothing below the hem, which cover_worn excludes
+- Why it could be better: Stretching the garment's hem to the customer's hem would misrepresent the product's length and distort its details. Painting the trousers over the exposed cloth keeps the true length and leaves everything alone when unsure.
+- Evidence: Synthetic test only (long white top painted on 30 frames of example_input.mp4, the original frame as truth): band error 135.9 to 4.4 for a plain shirt, 112.6 to 4.6 with folds; patterned, same-coloured and ankle-length cases unchanged or nearly (0, 0 and 38 px changed). Thresholds were adjusted on this same synthetic set. No real long-top clip exists yet.
+- Effort and hardware: Implemented, off by default, no training. Composite p50 3.3 ms (all off) to 5.5 ms with all three flags on.
+- Risks: Plain tops only; a wrong cloth mask would paint over real trousers. Needs real clips (RECORDING_CHECKLIST.md) before any default changes. A loose top also corrupts DensePose, which this does not fix.
+- Status: awaiting team review

@@ -53,3 +53,11 @@ customer's own clothes (inpainting), a stretch goal.
 ### 2026-11-21 · LiveVVT (arXiv 2608.26714) facts from the paper: 1.3B Wan2.1-Fun student distilled (DMD-based "CoMD") from a 14B teacher; 512x384; 22.39 FPS sustained but 1.56 s first-chunk latency and chunk-based ou [truncated]
 - Evidence: https://arxiv.org/abs/2608.26714 and HTML v2 (first ~40% read verbatim; remainder via extracted summary). Eq. 1 conditioning c_t = (m_t, p_t, x̄_t).
 - Tags: literature, LiveVVT, correction
+
+### 2026-11-29 · The body map given to the upper-body network is constant (255 in all three channels) on the torso and legs, so it carries no surface coordinates there; the back print's position can only come from the [truncated]
+- Evidence: util/densepose_util.py:114 (result[torsoleg_mask] = 255 writes all channels); measured on frame 560: SDP torso values are only 255, raw IUV has 221 distinct U values. The network's DensePose input keeps coordinates on the arms, hands and head. A neural-texture prototype uses the raw IUV (model/neural_texture).
+- Tags: print, sdp, neural texture
+
+### 2026-11-29 · In the hands-on-hips back view, the trousers showing through the hoodie come from DensePose labelling trousers next to the hand as 'hand', which the pipeline keeps in front
+- Evidence: example_input.mp4 frames 180 and 190: label-4 pixels under the garment have median BGR (33,28,25) / (31,25,24), the trousers' colour; the other hand (label 3) is (75,81,92) / (78,84,97). --keep_in_front none removes the holes, --alpha_gate 0 does not. Fix behind --clean_hands (composition/scene_fit.py), visually checked on 4 frames; flicker added 1.40 to 1.37.
+- Tags: compositing, densepose, occlusion
