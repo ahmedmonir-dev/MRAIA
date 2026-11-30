@@ -1,0 +1,29 @@
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/torch/functional.py:513: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3609.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+GPU: NVIDIA GeForce RTX 4080, 15.5 GB, torch 2.4.0+cu121, CUDA 12.1
+300 frames of 576x1024 at 23.98 fps
+Using BEV.
+Threshold for positive center detection: 0.08
+Model devices:
+  BEV        on cuda:0
+  DensePose  on cuda:0
+Pipeline: tracking off, smoothing off, DensePose mode full, half precision off
+Garment networks: kept in CPU memory; the selected one is copied to the GPU
+Loading from disk target garment id:  0
+Garment brown_hoodie_vmsdp2ta ready on cuda:0
+latency over last 300 frames (ms)   p50     p95     p99
+  at_shown_ms                     76.5    85.4    93.3
+  cap_to_shown_ms                 76.5    85.4    93.3
+  stage_bev_ms                    17.0    23.3    29.1
+  stage_composite_ms               0.6     0.8     1.1
+  stage_densepose_ms              39.6    42.9    47.1
+  stage_generator_ms              16.3    16.6    17.8
+  stage_inputs_ms                  0.5     0.7     0.8
+  stage_vm_render_ms               1.4     1.6     2.1
+  stage_warp_back_ms               0.2     0.5     0.7
+  displayed fps 9.4; frames captured 0, shown 300 (dropped -29900%)
+  frame outcomes: ok 100%
+warping error over 299 frame pairs: output 5.69, camera frames 2.29, flicker added by the try-on 3.39
+pipeline frame rate without timing overhead: 12.7 fps
+peak GPU memory: 9745 MB
+wrote results/phase1_original.mp4

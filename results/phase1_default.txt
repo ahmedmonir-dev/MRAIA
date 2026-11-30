@@ -1,0 +1,27 @@
+GPU: NVIDIA GeForce RTX 4080, 15.5 GB, torch 2.4.0+cu121, CUDA 12.1
+300 frames of 576x1024 at 23.98 fps
+Using BEV.
+Threshold for positive center detection: 0.08
+Model devices:
+  BEV        on cuda:0
+  DensePose  on cuda:0
+Pipeline: tracking on, smoothing on, DensePose mode box, half precision on
+Garment networks: kept in CPU memory; the selected one is copied to the GPU
+Loading from disk target garment id:  0
+Garment brown_hoodie_vmsdp2ta ready on cuda:0
+latency over last 300 frames (ms)   p50     p95     p99
+  at_shown_ms                     48.1    56.7    62.8
+  cap_to_shown_ms                 48.1    56.7    62.8
+  stage_bev_ms                    23.7    31.5    38.0
+  stage_composite_ms               3.3     4.0     7.3
+  stage_densepose_ms               7.6     8.1     8.8
+  stage_generator_ms               8.7     9.1     9.4
+  stage_inputs_ms                  0.5     0.6     0.7
+  stage_vm_render_ms               1.4     1.6     2.0
+  stage_warp_back_ms               2.4     2.8     3.4
+  displayed fps 12.6; frames captured 0, shown 300 (dropped -29900%)
+  frame outcomes: ok 100%
+warping error over 299 frame pairs: output 3.65, camera frames 2.30, flicker added by the try-on 1.35
+pipeline frame rate without timing overhead: 20.0 fps
+peak GPU memory: 9252 MB
+wrote results/phase1_default.mp4

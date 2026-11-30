@@ -1,0 +1,88 @@
+------------ Options -------------
+batchSize: 4
+beta1: 0.5
+checkpoints_dir: ./checkpoints
+continue_train: False
+data_type: 32
+dataroot: ./datasets/cityscapes/
+dataset_path: ./PerGarmentDatasets/brown_hoodie
+debug: False
+display_freq: 100
+display_winsize: 512
+feat_num: 3
+fineSize: 512
+fp16: False
+gpu_ids: [0]
+holdout_ranges: 8:1858
+img_size: 512
+input_nc: 6
+instance_feat: False
+isTrain: True
+label_feat: False
+label_nc: 35
+lambda_feat: 10.0
+lambda_lpips: 10.0
+lambda_mask: 0.0
+loadSize: 1024
+load_features: False
+load_pretrain: 
+local_rank: 0
+lr: 0.0002
+max_dataset_size: inf
+model: pix2pixHD_RGBA
+nThreads: 2
+n_blocks_global: 9
+n_blocks_local: 3
+n_clusters: 10
+n_downsample_E: 4
+n_downsample_global: 4
+n_layers_D: 3
+n_local_enhancers: 1
+name: hoodie_D_smoke
+ndf: 64
+nef: 16
+netG: global
+ngf: 64
+niter: 1
+niter_decay: 0
+niter_fix_global: 0
+no_flip: True
+no_ganFeat_loss: False
+no_html: False
+no_instance: False
+no_lsgan: False
+no_vgg_loss: False
+norm: instance
+num_D: 2
+output_nc: 4
+phase: train
+pool_size: 0
+print_freq: 100
+ratio: 2
+resize_or_crop: scale_width
+save_epoch_freq: 10
+save_latest_freq: 1000
+seed: 1
+serial_batches: False
+target_id: 1
+tf_log: False
+use_depth: False
+use_dropout: False
+use_reference: False
+verbose: False
+which_epoch: latest
+-------------- End ----------------
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG19_Weights.IMAGENET1K_V1`. You can also use `weights=VGG19_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/home/miraia/MRAIA/.venv-rtv/lib/python3.12/site-packages/lpips/lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'), strict=False)
+create web directory ./checkpoints/hoodie_D_smoke/web...
+/home/miraia/MRAIA/RTV-antifilter/model/pix2pixHD/networks.py:112: UserWarning: The torch.cuda.*DtypeTensor constructors are no longer recommended. It's best to use methods such as torch.tensor(data, dtype=*, device='cuda') to create tensors. (Triggered internally at ../torch/csrc/tensor/python_tensor.cpp:78.)
+  fake_tensor = self.Tensor(input.size()).fill_(self.fake_label)
+End of epoch 1 / 1 	 Time Taken: 4 sec

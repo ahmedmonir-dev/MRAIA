@@ -61,3 +61,19 @@ customer's own clothes (inpainting), a stretch goal.
 ### 2026-11-29 · In the hands-on-hips back view, the trousers showing through the hoodie come from DensePose labelling trousers next to the hand as 'hand', which the pipeline keeps in front
 - Evidence: example_input.mp4 frames 180 and 190: label-4 pixels under the garment have median BGR (33,28,25) / (31,25,24), the trousers' colour; the other hand (label 3) is (75,81,92) / (78,84,97). --keep_in_front none removes the holes, --alpha_gate 0 does not. Fix behind --clean_hands (composition/scene_fit.py), visually checked on 4 frames; flicker added 1.40 to 1.37.
 - Tags: compositing, densepose, occlusion
+
+### 2026-11-30 · Only brown_hoodie and the authors' pink blouse can be retrained without filming; other garments have networks and photos only
+- Evidence: 2026-11-29 search of this PC and the authors' Hugging Face pages (not exhaustive). jin_18: one photo plus rtv_ckpts weights, no recording found. coat.zip (wuzaiqiang/DataTransfer): 6348 cut-out frames, person removed in the 2 frames opened, cse features, so VM/SDP inputs cannot be rebuilt; the repo has no full-body training code. Imitating jin_18 looks feasible: on 12 hoodie poses it painted a clean front bow and plain back (viewed only, not trained). Licences: rtv_ckpts Apache-2.0, Per-GarmentDataset CC BY-NC 4.0 (pink blouse: no commercial use).
+- Tags: data, jin_18, coat, licence
+
+### 2026-11-30 · Pink blouse dataset built from the authors' example video: 2136 frames, no gaps, alignment checks passed
+- Evidence: PerGarmentDatasets/pink_blouse (4.1 GB) from RTV/test_data/example_video.mp4 and masks.tar, extracted to masks/pink_blouse. Torso/arm labels inside the mask 97% on average, lowest 86% (30 frames); no mask-area jump over 15%; alignment viewed on 10 frames. Held-out blocks by the hoodie's rule (54 frames centred at 10/30/50/70/90%): 187:241,614:668,1041:1095,1468:1522,1895:1949, set before any result. No print on this garment, so it cannot test prints; eval_heldout print_lpips is meaningless on it.
+- Tags: data, pink_blouse
+
+### 2026-11-30 · Live mirror sessions ran without errors, but there is no picture or user verdict yet, so live quality is unknown
+- Evidence: 2026-11-29 evening: hoodie B/A/brown_hoodie with --clean_hands --light_match 0.5 --hide_long_top (first live use of the flags). 2026-11-30 12:05 to 12:08: pink_B, hoodie B/A, jin_18, flags off. Both exit 0 over DroidCam 1280x720; no frames saved, live fps not measured. 'No person detected' printed 1688 and 1962 times, cause unknown.
+- Tags: live, mirror
+
+### 2026-11-30 · Scene-fit flags: limits of the measurements behind --light_match and --hide_long_top
+- Evidence: light_match 0.5: garment colour error falls 22-38% under artificial casts, only 4% with no cast (15 held-out frames); flicker 1.40 to 1.16 is largely the garment getting about 10% darker, not stability. hide_long_top: synthetic clips only, thresholds adjusted on the same set (135.9 to 4.4 plain shirt); the hide-only benchmark in results/step2 predates the rewrite, ignore it. All flags on: 19.1 fps (one run) vs 19.8 and 20.2 off, composite p50 5.5 vs 3.3 ms. All off by default.
+- Tags: compositing, light_match, hide_long_top
