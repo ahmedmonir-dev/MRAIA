@@ -1,7 +1,7 @@
 #!/bin/bash
 # Pink blouse (the authors' example video): pink_B = hoodie B's recipe, usable in the mirror; pink_NT = neural texture.
 # Same held-out rule as the hoodie (54 frames centred at 10/30/50/70/90 %). NT runs even if B fails.
-cd /home/miraia/MRAIA/RTV-antifilter || exit 1
+cd /home/miraia/MRAIA/RTV || exit 1
 export PYTHONDONTWRITEBYTECODE=1
 PY=/home/miraia/MRAIA/.venv-rtv/bin/python
 DATA=./PerGarmentDatasets/pink_blouse

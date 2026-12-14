@@ -9,6 +9,8 @@ test_data/
 *.csv
 *.npz
 *.mp4
+# run logs stay on disk; results worth keeping go in results/ and the experiment log
+*.log
 # local environment and tools
 .venv/
 .claude/

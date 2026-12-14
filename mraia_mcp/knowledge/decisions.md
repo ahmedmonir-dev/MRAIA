@@ -25,3 +25,11 @@ explicitly and record the new decision.
 ## Log
 
 <!-- record_decision appends dated entries below this line -->
+
+### 2026-11-28 · Anti-filter round 1: retrain the brown hoodie twice, as baseline A and improved B
+- Reason: User approved retraining A and B on 2026-11-28. The existing checkpoint (EXP-002) saw all 1858 frames, so it cannot give held-out numbers. A = current fork; B = A + mask L1 loss + LPIPS loss. Work goes on branch exp/antifilter in worktree ../RTV-antifilter. Proposed by Claude, not individually confirmed: from scratch, same new seed and frames for both, 50 + 50 epochs, held-out blocks with gaps spread through the recording (departs from the 'last chunk' rule in metrics.md), each loss behind a flag that is off by default, fork behaviour kept as default. No long run may start before the user approves its exact command, time and disk need.
+- Alternatives considered: Keep existing A (videos only, no held-out numbers); new recording of the same hoodie; videos and user study only.
+
+### 2026-12-14 · All work is consolidated onto one branch, main, in one folder (/home/miraia/MRAIA/RTV). main was fast-forwarded to exp/antifilter (fdbcb33), which already contained the old main and garment/brown-hood [truncated]
+- Reason: The team had lost track of where work lived. The mraia server reads the knowledge folder of whichever checkout Claude runs in (mraia_mcp/server.py:26), so with two worktrees the Nov 28-30 findings went to RTV (uncommitted, on no branch) while EXP-003 to EXP-009 went to RTV-antifilter. One branch and one folder prevent the split. The October branches only held early DroidCam/GLFW versions that main replaced with --camera, --rotate, --lock_camera and the GLFW fallback; the only pieces not on main are profile_demos.py and demo.py --camera. Garment removal is untested and written against October code. User approved on 2026-12-14.
+- Alternatives considered: Stop main at the tested mirror (58a22e3, guest-demo) and keep the anti-filter work only as an archive: rejected because every anti-filter flag is off by default. Port garment removal now: deferred, it needs rework against the current VITON/viton_upperbody.py.

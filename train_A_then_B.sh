@@ -1,6 +1,6 @@
 #!/bin/bash
 # B starts only if A exits cleanly. Logs: train_hoodie_A.log, train_hoodie_B.log
-cd /home/miraia/MRAIA/RTV-antifilter || exit 1
+cd /home/miraia/MRAIA/RTV || exit 1
 export PYTHONDONTWRITEBYTECODE=1
 run() {
   /home/miraia/MRAIA/.venv-rtv/bin/python -u Training/upperbody_training.py --model pix2pixHD_RGBA --input_nc 6 --output_nc=4 --batchSize 4 --img_size 512 --dataset_path ./PerGarmentDatasets/brown_hoodie --niter 50 --niter_decay 50 --seed 1 --holdout_ranges 159:213,530:584,902:956,1273:1327,1645:1699 "$@"

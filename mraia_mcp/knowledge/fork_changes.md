@@ -13,7 +13,7 @@ For reference only; the lessons above teach upstream. Read with `git diff upstre
 both `VITON/` pipelines, `pix2pixHD_rgba.py`, `pix2pixHD_rnn_rgba.py`, `requirements.txt`, `rtl_demo.py`,
 `training_instructions.md`, `util/cv2_trans_util.py`, `util/densepose_util.py`. Files added: `composition/compositor.py`,
 `composition/gpu_ops.py`, `model/garment_model.py`, `util/debug_view.py`, `util/gpu_check.py`, `util/latency.py`,
-`util/matte_util.py`, `profile_demos.py`.
+`util/matte_util.py`. (`profile_demos.py` was only on an October side branch, kept as tag `archive/keen-davinci-8g2e6l`; it is not on main.)
 
 Main behaviour changes in the fork: a separate frame-grabber thread; Windows support (GLFW renderer) and more
 robust camera opening; person matching between BEV and DensePose; hold on missed frames and person-change detection;

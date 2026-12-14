@@ -28,6 +28,27 @@ Accepted suggestions move into `proposals` and get a line in `decisions`.
 - Risks: Trained on lighting perturbations of one room, it may not generalise to real store light; it must not change garment colour beyond what the light explains (customers judge the colour). Adds a few ms per frame.
 - Status: awaiting team review
 
+### 2026-11-28 · Move lighting match and own-collar removal ahead of further retraining
+- Relation to the proposal: new; changes order of anti-filter rounds; overlaps the 2026-11-21 harmonisation suggestion
+- Why it could be better: Remaining visible problems seem to be reddish tint, flat lighting and the customer's own collar showing. Mask L1 and LPIPS do not directly target these.
+- Evidence: Three frames of test_brown_hoodie_e160.mp4 viewed by Claude, a visual impression only.
+- Risks: Small sample, one test video whose person and room differ from the recording; priorities may change once A and B are compared.
+- Status: awaiting team review
+
+### 2026-11-28 · --bg_plate: replace own clothing outside the garment and body with an empty-scene photo
+- Relation to the proposal: new; idea from the user's anti-filter brief, complements --cover_worn
+- Why it could be better: cover_worn can only grow the garment a short way. A plate captured at start-up could hide loose clothing that sticks out further.
+- Evidence: composition/garment_fit.py docstring: a much larger or longer top still shows. Not implemented or measured.
+- Risks: Needs a fixed camera and stable exposure; moving people and shadows break the plate.
+- Status: awaiting team review
+
+### 2026-11-28 · Record a second hoodie video with missing poses, and a lighter garment for rim tests
+- Relation to the proposal: new; data and evaluation for anti-filter work
+- Why it could be better: A second recording gives an independent test and covers the poses EXP-001/002 notes list as missing. A lighter garment would reveal dark rims that a near-black hoodie hides.
+- Evidence: EXP-002 notes (missing poses, dark patches at hands on hips); garment recording IMG_5029.MOV is a 31 s single pass.
+- Effort and hardware: Recording plus SAM 2 masks and dataset generation; a lighter garment also needs its own training run.
+- Status: awaiting team review
+
 ### 2026-11-29 · --hide_long_top: continue the trousers over a long own top below the hem, instead of stretching the garment to it
 - Relation to the proposal: new; addresses the customer's own clothing below the hem, which cover_worn excludes
 - Why it could be better: Stretching the garment's hem to the customer's hem would misrepresent the product's length and distort its details. Painting the trousers over the exposed cloth keeps the true length and leaves everything alone when unsure.

@@ -54,6 +54,30 @@ customer's own clothes (inpainting), a stretch goal.
 - Evidence: https://arxiv.org/abs/2608.26714 and HTML v2 (first ~40% read verbatim; remainder via extracted summary). Eq. 1 conditioning c_t = (m_t, p_t, x̄_t).
 - Tags: literature, LiveVVT, correction
 
+### 2026-11-28 · The brown hoodie (EXP-002) was already trained with three of the five planned anti-filter training fixes
+- Evidence: PNG garments with straight-colour fill (Datasets/upperbody_garment/upperbody_garment.py:79), nearest label resize (same file), VGG offset +0.5 (model/pix2pixHD/pix2pixHD_rgba.py:57). Cached bytecode for pix2pixHD_rgba, upperbody_garment and matte_util matches current source by mtime and size; training code is at commit 16e4c52. Missing: mask L1 and LPIPS losses.
+- Tags: brown_hoodie, training, antifilter
+
+### 2026-11-28 · EXP-002 held out no frames, so it cannot be a held-out baseline
+- Evidence: train_brown_hoodie.log ends at 297280 steps = 160 x 1858, the full dataset. No seed option existed. Measured total 45337 s (12.6 h), mean 283 s per epoch.
+- Tags: brown_hoodie, evaluation, EXP-002
+
+### 2026-11-28 · On training frames the hoodie's mask and edge brightness are already accurate; mask loss may add little
+- Evidence: Epoch-160 generator, 20 training frames (0 to 893, every 47th) with random augmentation, unseeded: alpha L1 0.0030; soft-edge pixels 0.59% predicted vs 0.57% target; edge luminance 31.4 vs 31.3. Seen frames from roughly the first half of the recording only: says nothing about unseen people or poses. The near-black garment makes the dark-rim check weak. That mask loss may add little is an expectation, not measured.
+- Tags: brown_hoodie, mask, antifilter
+
+### 2026-11-28 · --original does not fully restore the upstream upper-body pipeline
+- Evidence: VITON/options.py processor_options: it switches off track, smooth, temporal, cover_worn and fp16 and sets dp_mode full. It leaves blend, keep_in_front, alpha_gate and body_shape alone. Add --blend original --keep_in_front none --alpha_gate 0 and choose --body_shape deliberately. rtl_demo.py mirrors frames; tools/benchmark_video.py does not.
+- Tags: inference, baseline
+
+### 2026-11-28 · Data loading is roughly half of hoodie training time
+- Evidence: 0.078 s per image to load (20 images, GPU otherwise idle) against about 0.15 s per image for training overall (283 s / 1858). DataLoader uses num_workers=0. An estimate from a short probe, not a profile of training.
+- Tags: training, performance
+
+### 2026-11-28 · Hazard: the demo's hoodie weights are a hard link to checkpoints/brown_hoodie_e160; overwriting one in place changes both
+- Evidence: rtv_ckpts/brown_hoodie_vmsdp2ta and checkpoints/brown_hoodie_e160: latest_net_G.pth and rtv_meta.json share inodes 58982411 and 58982412.
+- Tags: hazard, checkpoints, brown_hoodie
+
 ### 2026-11-29 · The body map given to the upper-body network is constant (255 in all three channels) on the torso and legs, so it carries no surface coordinates there; the back print's position can only come from the [truncated]
 - Evidence: util/densepose_util.py:114 (result[torsoleg_mask] = 255 writes all channels); measured on frame 560: SDP torso values are only 255, raw IUV has 221 distinct U values. The network's DensePose input keeps coordinates on the arms, hands and head. A neural-texture prototype uses the raw IUV (model/neural_texture).
 - Tags: print, sdp, neural texture
@@ -61,6 +85,22 @@ customer's own clothes (inpainting), a stretch goal.
 ### 2026-11-29 · In the hands-on-hips back view, the trousers showing through the hoodie come from DensePose labelling trousers next to the hand as 'hand', which the pipeline keeps in front
 - Evidence: example_input.mp4 frames 180 and 190: label-4 pixels under the garment have median BGR (33,28,25) / (31,25,24), the trousers' colour; the other hand (label 3) is (75,81,92) / (78,84,97). --keep_in_front none removes the holes, --alpha_gate 0 does not. Fix behind --clean_hands (composition/scene_fit.py), visually checked on 4 frames; flicker added 1.40 to 1.37.
 - Tags: compositing, densepose, occlusion
+
+### 2026-11-30 · Same-setup measurement: DensePose and BEV are both inflated by the pink blouse compared with a tight tank top (same room, floor marks and 1024-px scale). Medians, blouse/tight: lower arm 1.37, upper a [truncated]
+- Evidence: 2026-11-30, scratch script, 96 frames of example_input.mp4 vs 107 of example_video.mp4. Not pose-matched, so ratios are approximate; BEV's 9% may be distance or distortion. BEV run with fix_body=False (training zeroes betas 0-3 and 10).
+- Tags: densepose, bev, loose clothing, M1
+
+### 2026-11-30 · Trained networks copy the DensePose outline: shifting the body map 12 px moves the garment 9.6 to 9.7 px (shifting VM 12 px: 2.4 to 3.3 px); eroding it 4 px shrinks the garment area about 9 to 10%. He [truncated]
+- Evidence: 2026-11-30, hoodie_A, hoodie_B and pink_B, 50 held-out frames each (every 3rd scored frame). pink_B normal input: IoU 0.928, LPIPS near garment 0.0342 (subset, not the full EXP-008 scoring). Perturbed inputs are out of distribution.
+- Tags: densepose, probe, EXP-003, EXP-004, EXP-008
+
+### 2026-11-30 · Correction: BodyMap weights are public (HF wuzaiqiang/loose_ckpts: kiyama_*2bodyshape, univ_vmsshm2bodyshape; 6 in, 3 out), and raw training videos, loose masks and processed datasets are still served [truncated]
+- Evidence: 2026-11-30: HF API commit trees and HEAD requests (HTTP 200 for 8 sampled files); weight shapes read from file headers. DataTransfer revisions: 5d21c36d tight videos, dee2edda loose videos and masks, a7f0b7bf KiyamaTightGarment, ab596ada BodyMap dataset zip, b509ef65 processed datasets. jin_16_test.mp4 is byte-size identical to our example_input.mp4. Repo code licence: non-commercial.
+- Tags: bodymap, data, licence, correction
+
+### 2026-11-30 · Body shape, current state. (1) Upper-body training data renders VM with betas 0-3 and 10 zeroed, while the live mirror defaults to the customer's estimated shape. On three average-build clips this cha [truncated]
+- Evidence: DatasetGeneration/upperbody_dataset_generation.py gen_dataset (fix_body=True); VITON/frame_processor.py KINDS['upper'] body_shape 'estimated'; SMPL/my_bev.py apply_fix_body. Measured 2026-11-30 with hoodie_B (hoodie clip) and pink_B (blouse, tank clips), held-out blocks excluded, smoothing/tracking/cover_worn/keep_in_front off. Scripts mismatch.py and stretch.py in the session scratchpad (not in the repo).
+- Tags: body-shape,measurement,vm,augmentation
 
 ### 2026-11-30 · Only brown_hoodie and the authors' pink blouse can be retrained without filming; other garments have networks and photos only
 - Evidence: 2026-11-29 search of this PC and the authors' Hugging Face pages (not exhaustive). jin_18: one photo plus rtv_ckpts weights, no recording found. coat.zip (wuzaiqiang/DataTransfer): 6348 cut-out frames, person removed in the 2 frames opened, cse features, so VM/SDP inputs cannot be rebuilt; the repo has no full-body training code. Imitating jin_18 looks feasible: on 12 hoodie poses it painted a clean front bow and plain back (viewed only, not trained). Licences: rtv_ckpts Apache-2.0, Per-GarmentDataset CC BY-NC 4.0 (pink blouse: no commercial use).
